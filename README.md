@@ -214,22 +214,51 @@ php artisan message:send 1 telegram --user_ids=2  --user_ids=5
 
 ### Принципы архитектуры проекта
 
-1. **SOLID принципы**
-   - **S**ingle Responsibility: каждый класс отвечает за одну задачу
-   - **O**pen/Closed: легко добавить новый канал отправки
-   - **L**iskov Substitution: все каналы реализуют общий интерфейс
-   - **I**nterface Segregation: минимальный интерфейс для каналов
-   - **D**ependency Inversion: зависимость от абстракций, не от конкретных реализаций
+#### Чистая архитектура с разделением ответственностей
 
-2. **Strategy Pattern** - для выбора канала отправки
+**1. SOLID принципы (полная реализация)**
 
-3. **Service Layer** - вся бизнес-логика инкапсулирована в сервисах
+- **Single Responsibility Principle (SRP)**
+  - `MessageController` - только HTTP слой, прием запросов
+  - `MessageService` - вся бизнес-логика (CRUD, валидация, выбор пользователей)
+  - `DispatchMessagesJob` - только диспетчеризация задач
+  - `SendMessageToUserJob` - только вызов сервиса для отправки
+  - Каждый канал (`EmailChannel`, `TelegramChannel`) - только отправка через свой канал
 
-4. **Тонкие контроллеры** - контроллеры только маршрутизируют запросы
+- **Open/Closed Principle (OCP)**
+  - Легко добавить новый канал (WhatsApp, SMS) без изменения существующего кода
+  - Новый канал = новый класс, реализующий `MessageChannelInterface`
 
-5. **Form Requests** - валидация вынесена в отдельные классы
+- **Liskov Substitution Principle (LSP)**
+  - Все каналы взаимозаменяемы через `MessageChannelInterface`
 
-6. **API Resources** - контроль возвращаемых данных
+- **Interface Segregation Principle (ISP)**
+  - `MessageChannelInterface` - минимальный интерфейс: `canSend()` и `send()`
+  - `MessageServiceInterface` - публичный контракт сервиса
+
+- **Dependency Inversion Principle (DIP)** ⭐
+  - Контроллер зависит от `MessageServiceInterface`
+  - Каналы внедряются через `MessageChannelInterface`
+  - Service Container Laravel управляет зависимостями
+  - Регистрация в `AppServiceProvider`
+
+**2. Dependency Injection через Service Container**
+
+**4. Паттерны проектирования**
+
+- **Strategy Pattern** - выбор канала отправки через интерфейс
+- **Service Layer Pattern** - бизнес-логика изолирована в сервисах
+- **Repository Pattern** (через Eloquent ORM)
+- **Dependency Injection Pattern** - все зависимости через конструктор
+
+**5. Лучшие практики Laravel**
+
+- ✅ **Form Requests** - валидация в отдельных классах
+- ✅ **API Resources** - контроль возвращаемых данных
+- ✅ **PHPDoc аннотации** - документирование моделей с `@property`
+- ✅ **Тонкие контроллеры** - без бизнес-логики
+- ✅ **Тонкие джобы** - только вызов сервиса
+- ✅ **Service Container** - управление зависимостями
 
 ## Логи
 

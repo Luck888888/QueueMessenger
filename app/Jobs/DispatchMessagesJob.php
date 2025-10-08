@@ -2,8 +2,6 @@
 
 namespace App\Jobs;
 
-use App\Enums\MessageChannel;
-use App\Models\Message;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -26,22 +24,16 @@ class DispatchMessagesJob implements ShouldQueue
     public function __construct(
         public int $message_id,
         public array $user_ids,
-        public MessageChannel $channel
+        public string $channel
     ) {}
 
+
     /**
-     * Execute the job.
+     * @return void
      */
     public function handle(): void
     {
-        $message = Message::find($this->message_id);
-
-        if (!$message) {
-            Log::error("Message {$this->message_id} not found");
-            return;
-        }
-
-        Log::info("Starting dispatch of message {$this->message_id} to " . count($this->user_ids) . " users via {$this->channel->value}");
+        Log::info("Starting dispatch of message {$this->message_id} to " . count($this->user_ids) . " users via {$this->channel}");
 
         foreach ($this->user_ids as $user_id) {
             SendMessageToUserJob::dispatch(
@@ -50,6 +42,7 @@ class DispatchMessagesJob implements ShouldQueue
                 $this->channel
             );
         }
+
         Log::info("Dispatched " . count($this->user_ids) . " jobs for message {$this->message_id}");
     }
 }

@@ -2,20 +2,19 @@
 
 namespace App\Http\Controllers\V1;
 
-use App\Enums\MessageChannel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DispatchMessageRequest;
 use App\Http\Requests\IndexMessageRequest;
 use App\Http\Requests\StoreMessageRequest;
 use App\Http\Resources\MessageCollection;
 use App\Http\Resources\MessageItem;
-use App\Services\MessageService;
+use App\Interfaces\MessageServiceInterface;
 use Illuminate\Http\JsonResponse;
 
 class MessageController extends Controller
 {
     public function __construct(
-        protected MessageService $message_service
+        protected MessageServiceInterface $message_service
     ) {}
 
     /**
@@ -148,7 +147,7 @@ class MessageController extends Controller
         $result = $this->message_service->dispatchMessage(
             $validated['message_id'],
             $validated['user_ids'] ?? null,
-            MessageChannel::from($validated['channel'])
+            $validated['channel']
         );
         $status_code = $result['success'] ? 200 : 400;
 

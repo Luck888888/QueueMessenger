@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Enums\MessageChannel;
-use App\Services\MessageService;
+use App\Interfaces\MessageServiceInterface;
 use Illuminate\Console\Command;
 
 class SendMessageCommand extends Command
@@ -26,7 +26,7 @@ class SendMessageCommand extends Command
     protected $description = 'Отправить сообщение пользователям через указанный канал';
 
     public function __construct(
-        protected MessageService $message_service
+        protected MessageServiceInterface $message_service
     ) {
         parent::__construct();
     }
@@ -37,14 +37,13 @@ class SendMessageCommand extends Command
     public function handle(): int
     {
         $message_id = (int) $this->argument('message_id');
-        $channel_value = $this->argument('channel');
+        $channel = $this->argument('channel');
         $user_ids = $this->option('user_ids');
 
-        if (!in_array($channel_value, MessageChannel::values())) {
+        if (!in_array($channel, MessageChannel::values())) {
             $this->error('Неверный канал. Используйте: email или telegram');
             return Command::FAILURE;
         }
-        $channel = MessageChannel::from($channel_value);
 
         $user_ids = $user_ids ? array_map('intval', $user_ids) : null;
 
